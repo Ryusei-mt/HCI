@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="Descripcion" content="Cumple">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="Author" content="Ryusei">
+  <title>Una Sorpresa Especial 🐾🎂</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fff1f2 0%, #fef3c7 50%, #f3e8ff 100%);
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      color: var(--text);                                               
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem 5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      padding: 2.5rem 2rem;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      text-align: center;
+      margin: auto;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .btn-main {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 14px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.25);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-main:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(225, 29, 72, 0.35);
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      display: none;
+      font-weight: 500;
+    }
+
+    .celebration-screen {
+      display: none;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .celebration-screen.active {
+      display: block;
+    }
+
+    .birthday-banner {
+      background: white;
+      border-radius: 28px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(225, 29, 72, 0.12);
+      border: 3px dashed #fbcfe8;
+      max-width: 760px;
+      margin: 0 auto 2.5rem;
+      position: relative;
+    }
+
+    .birthday-banner h1 {
+      font-size: 2.8rem;
+      color: #9f1239;
+      margin: 0.5rem 0;
+      font-weight: 900;
+    }
+
+    .birthday-banner p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    /* Contenedor principal con lados */
+    .gallery-with-sides {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 1.5rem;
+      width: 100%;
+      margin-bottom: 2rem;
+    }
+
+    /* Columna Central (Fotos + Mensaje) */
+    .center-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    /* Columnas laterales de Chiikawas */
+    .side-column {
+      width: 130px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .side-sticker {
+      background: white;
+      padding: 8px;
+      border-radius: 16px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      border: 2px dashed #fbcfe8;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      text-align: center;
+    }
+
+    .side-sticker:hover {
+      transform: scale(1.1) rotate(2deg);
+      box-shadow: 0 10px 20px rgba(225, 29, 72, 0.2);
+      z-index: 10;
+    }
+
+    .side-sticker img {
+      width: 100%;
+      height: 95px;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Muro de Polaroids de perritos */
+    .dogs-mosaic {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.8rem;
+      padding: 0.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .polaroid-card {
+      background: white;
+      padding: 12px 12px 20px;
+      border-radius: 4px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .polaroid-card:nth-child(3n+1) { transform: rotate(-3deg); }
+    .polaroid-card:nth-child(3n+2) { transform: rotate(2deg); }
+    .polaroid-card:nth-child(3n) { transform: rotate(-1deg); }
+
+    .polaroid-card:hover {
+      transform: scale(1.08) rotate(0deg);
+      box-shadow: 0 16px 32px rgba(0,0,0,0.18);
+      z-index: 20;
+    }
+
+    .tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 18px;
+      background: rgba(254, 240, 138, 0.75);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .sticker {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 1.4rem;
+      background: white;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+
+    .polaroid-img-wrapper {
+      width: 100%;
+      height: 210px;
+      overflow: hidden;
+      border-radius: 2px;
+      background-color: #f1f5f9;
+    }
+
+    .polaroid-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Tarjeta de mensaje unificada */
+    .message-card {
+      background: white;
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      width: 100%;
+      max-width: 780px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+      border: 2px solid #fecdd3;
+      position: relative;
+    }
+
+    .message-card h2 {
+      font-size: 2rem;
+      color: #9f1239;
+      margin-bottom: 1.25rem;
+      font-weight: 800;
+    }
+
+    .message-card p {
+      font-size: 1.15rem;
+      color: #475569;
+      line-height: 1.8;
+      margin-bottom: 1.25rem;
+      text-align: justify;
+    }
+
+    .message-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 900px) {
+      .gallery-with-sides {
+        flex-direction: column;
+        align-items: center;
+      }
+      .side-column {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.8rem;
+      }
+      .side-sticker {
+        width: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- PANTALLA 1 -->
+  <div class="screen active fade-in" id="screen1">
+    <div style="font-size: 3.5rem; margin-bottom: 1rem;">🎁</div>
+    <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Tu tarjeta</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Tu regalito extra de cumpleaños</p>
+    <button class="btn-main" id="btnIrAPaso2">
+      Pon tu cumple 🎂
+    </button>
+    <img src="Hachiware.png" alt="Hachi" style="width: 100%; max-width: 320px; margin-top: 2rem; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.12);">
+  </div>
+
+  <!-- PANTALLA 2 -->
+  <div class="screen fade-in" id="screen2">
+    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔐</div>
+    <h2 style="margin-bottom: 1.5rem;">Rellena tus datos ahí abajo</h2>
+
+    <form id="cumpleForm">
+      <div class="form-group">
+        <label for="nombreInput">¿Cuál es tu nombre?</label>
+        <input type="text" id="nombreInput" class="form-input" placeholder="Escribe tu nombre" required>
+      </div>
+
+      <div class="form-group">
+        <label for="fechaInput">Fecha de tu cumpleaños (DD/MM/AAAA)</label>
+        <input type="text" id="fechaInput" class="form-input" placeholder="Ej: 00/00/0000" required>
+        <div class="error-msg" id="errorFecha">
+          ❌ Esa no es la fecha correcta. ¡Inténtalo de nuevo! 
+        </div>
+      </div>
+
+      <button type="submit" class="btn-main" style="width: 100%; justify-content: center; margin-top: 1rem;">
+        Presiona aqui
+      </button>
+    </form>
+    <img src="Chiikawa.png" alt="Chiikawa" style="width: 100%; max-width: 320px; margin-top: 2rem; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.12);">
+  </div>
+
+  <!-- PANTALLA 3 -->
+  <div class="celebration-screen fade-in" id="screen3">
+
+    <!-- 1. Banner Superior -->
+    <div class="birthday-banner">
+      <div style="font-size: 3rem;">🎂🎉🥳</div>
+      <h1 id="cumpleTitulo">¡Feli Cumpleaños!</h1>
+      <p id="cumpleSubtitulo">Feli cumple Anto, espero que la pases muy bien, algun otro dia te invitare tu sopita ramen cuando tenga sencillo aunq si lo haria pero de seguro no te dejarian, asi q espero q te conformes con mi pagina web exclusivamente para tu cumple, asi de pro soy ps.</p>
+    </div>
+
+    <!-- 2. Galería Completa: Izquierda, Centro y Derecha -->
+    <div class="gallery-with-sides">
+
+      <!-- LADO IZQUIERDO -->
+      <aside class="side-column">
+        <div class="side-sticker"><img src="usagi.png" alt="1"></div>
+        <div class="side-sticker"><img src="chiikawa3.png" alt="2"></div>
+        <div class="side-sticker"><img src="hachi2.png" alt="3"></div>
+        <div class="side-sticker"><img src="kurimanju.png" alt="4"></div>
+        <div class="side-sticker"><img src="chiikawausagi.png" alt="5"></div>
+        <div class="side-sticker"><img src="images (1).jpg" alt="6"></div>
+        <div class="side-sticker"><img src="images (12).jpg" alt="7"></div>
+        <div class="side-sticker"><img src="images (11).jpg" alt="8"></div>
+        <div class="side-sticker"><img src="images (10).jpg" alt="9"></div>
+        <div class="side-sticker"><img src="images (9).jpg" alt="10"></div>
+      </aside>
+
+      <!-- CENTRO: Perritos + Cartas -->
+      <div class="center-content">
+
+        <!-- Fotos de Perritos -->
+        <div class="dogs-mosaic">
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">🥳</div>
+            <div class="polaroid-img-wrapper"><img src="perro11.jpeg" alt="Perrito"></div>
+          </article>
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">🎉</div>
+            <div class="polaroid-img-wrapper"><img src="perro9.jpeg" alt="Perrito"></div>
+          </article>
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">✨</div>
+            <div class="polaroid-img-wrapper"><img src="perro10.jpeg" alt="Perrito"></div>
+          </article>
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">💤</div>
+            <div class="polaroid-img-wrapper"><img src="perro8.jpeg" alt="Perrito"></div>
+          </article>
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">🎈</div>
+            <div class="polaroid-img-wrapper"><img src="perro7.jpeg" alt="Perrito"></div>
+          </article>
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">🐶</div>
+            <div class="polaroid-img-wrapper"><img src="perro6.jpeg" alt="Perrito"></div>
+          </article>
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">🦴</div>
+            <div class="polaroid-img-wrapper"><img src="perro5.jpeg" alt="Perrito"></div>
+          </article>
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">🎁</div>
+            <div class="polaroid-img-wrapper"><img src="perro4.jpeg" alt="Perrito"></div>
+          </article>
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">🧸</div>
+            <div class="polaroid-img-wrapper"><img src="perro3.jpeg" alt="Perrito"></div>
+          </article>
+          <article class="polaroid-card">
+            <div class="tape"></div>
+            <div class="sticker">🎂</div>
+            <div class="polaroid-img-wrapper"><img src="perro2.jpeg" alt="Perrito"></div>
+          </article>
+        </div>
+
+        <!-- Carta 1 -->
+        <div class="message-card">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🗿🗿🗿🗿</div>
+          <h2>Un mensajito</h2>
+          <p>
+            olas, espero que te haya gustado la sorpresa, aunq tal vez ya te he dado tu peluche de chiikawa, le hago predic xq lo estoy haciendo el 22/09/2026 a las 9:06pm, no estaba seguro si hacerte otra carta como la anterior vez ademas que la anterior vez casito me chapan haciendolo por eso decidi en hacerlo como una pagina, asi es mas facil hacerlo sin que nadie me pregunte "Ryusei que estas haciendoooo?" ya bueno te deseo lo mejor en la uni ahora que te falta poco para que termines tu promo, solo para hacerte recordar puedes contar conmigo en lo que sea, ya sabes que te aprecio mucho, se que tal vez no es tanto a comparacion del regalo de la anterior vez, pero espero que sigas usando tu collar ah, ya bueno mucho, muchas gracias por todo ❤️.
+          </p>
+        </div>
+
+        <!-- Carta 2 (Mismo diseño con imagen centrada) -->
+        <div class="message-card" style="margin-top: 2rem;">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">✨</div>
+          <h2>Holas</h2>
+          <p>
+            De verdad muchas gracias por la carta, literalmente nunca vi un carta tan bien hecha, es que las lineas de las telas de arañas estan recontra bien hechas pero de verdad verdad no se como lo habras hecho pero esque se ve perfectooooooooo, ademas el perrito spiderman, el chiikawa con la torta y el spiderman se ven recontra biennnnnnnn, no iba a pensar que dibujabas tan bien de verdad, para mi recontra supero a mi tarjeta de chiikawa xd. Ademas el detalle de tener dos colores azul y rojo, y en forma de tarjeta para abrir es muy bonito y tmb se q requirio su esfuerzo y la carta dentro esta tmb muy muy bonita, lit muchas gracias lo voy a guardar como oro, le pondre su mica y lo pegare para q todos lo vean.
+          </p>
+          <div style="margin-top: 1.5rem; display: flex; justify-content: center;">
+            <img src="CARTAA.png" alt="Carta recibida" style="max-width: 100%; width: 440px; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.12); object-fit: cover;">
+          </div>
+        </div>
+
+      </div>
+
+      <!-- LADO DERECHO -->
+      <aside class="side-column">
+        <div class="side-sticker"><img src="chiikawas.png" alt="1"></div>
+        <div class="side-sticker"><img src="chiimeme.png" alt="2"></div>
+        <div class="side-sticker"><img src="usagi2.png" alt="3"></div>
+        <div class="side-sticker"><img src="usagi1.png" alt="4"></div>
+        <div class="side-sticker"><img src="chiikawa1.png" alt="5"></div>
+        <div class="side-sticker"><img src="images (8).jpg" alt="6"></div>
+        <div class="side-sticker"><img src="images (7).jpg" alt="7"></div>
+        <div class="side-sticker"><img src="images (6).jpg" alt="8"></div>
+        <div class="side-sticker"><img src="images (5).jpg" alt="9"></div>
+        <div class="side-sticker"><img src="images.png" alt="10"></div>
+      </aside>
+
+    </div>
+
+  </div>
+
+  <script>
+    const screen1 = document.getElementById('screen1');
+    const screen2 = document.getElementById('screen2');
+    const screen3 = document.getElementById('screen3');
+
+    const btnIrAPaso2 = document.getElementById('btnIrAPaso2');
+    const cumpleForm = document.getElementById('cumpleForm');
+    const nombreInput = document.getElementById('nombreInput');
+    const fechaInput = document.getElementById('fechaInput');
+    const errorFecha = document.getElementById('errorFecha');
+    const cumpleTitulo = document.getElementById('cumpleTitulo');
+
+    btnIrAPaso2.addEventListener('click', () => {
+      screen1.classList.remove('active');
+      screen2.classList.add('active');
+    });
+
+    cumpleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const nombre = nombreInput.value.trim();
+      const fechaIngresada = fechaInput.value.trim();
+      const fechaLimpia = fechaIngresada.replace(/-/g, '/');
+
+      if (fechaLimpia === '25/10/2009') {
+        errorFecha.style.display = 'none';
+        screen2.classList.remove('active');
+        screen3.classList.add('active');
+
+        document.body.style.justifyContent = 'flex-start';
+
+        if (nombre) {
+          cumpleTitulo.textContent = `¡Feli Cumpleaños, ${nombre}!`;
+        }
+
+        lanzarConfeti();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        errorFecha.style.display = 'block';
+        fechaInput.focus();
+      }
+    });
+
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function lanzarConfeti() {
+      const colors = ['#e11d48', '#f59e0b', '#3b82f6', '#10b981', '#a855f7', '#ec4899'];
+      for (let i = 0; i < 120; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20,
+          w: Math.random() * 9 + 6,
+          h: Math.random() * 12 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: Math.random() * 4 - 2,
+          vy: Math.random() * 3 + 3,
+          rot: Math.random() * 360,
+          rotSpeed: Math.random() * 6 - 3
+        });
+      }
+    }
+
+    function animarConfeti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.rotSpeed;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+
+        if (p.y > canvas.height + 20) {
+          particles.splice(idx, 1);
+        }
+      });
+      requestAnimationFrame(animarConfeti);
+    }
+    animarConfeti();
+  </script>
+</body>
+</html>
